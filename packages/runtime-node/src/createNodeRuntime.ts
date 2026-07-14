@@ -525,6 +525,12 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
   let currentGenerationDir: string | undefined;
   const activeLocks = new Map<string, LockHandle>();
 
+  function writeHumanProgress(message: string): void {
+    if (!options.jsonEvents) {
+      stderr.write(`${message}\n`);
+    }
+  }
+
   async function writeEventStream(projectDir: string): Promise<void> {
     await writeFile(
       path.join(projectDir, "generation", "events.jsonl"),
@@ -1005,6 +1011,9 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       });
       await writeFile(path.join(codexDir, "tune-prompt.md"), prompt);
       const before = await snapshotProject(plan.workDir);
+      writeHumanProgress(
+        `[running-codex] progress: Codex tune is running. This can take 1-3 minutes. Logs will be saved to ${path.join(codexDir, "tune-events.jsonl")}`,
+      );
       const result = await execa(
         "codex",
         [
@@ -1023,6 +1032,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         { input: prompt, reject: false, timeout: 180_000 },
       );
       await writeFile(path.join(codexDir, "tune-events.jsonl"), `${result.stdout}\n${result.stderr}`);
+      writeHumanProgress("[running-codex] progress: Codex tune returned; checking allowed file changes.");
       const changes = await restoreOutOfScope(plan.workDir, before, template.codexScopes.tune);
       const violations = changes.filter((entry) => !entry.allowed);
       await writeJson(path.join(codexDir, "tune-diff.json"), {
@@ -1046,6 +1056,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         });
       }
       await validateAllowedCodexOutputs(plan.workDir);
+      writeHumanProgress(`[running-codex] progress: Codex tune accepted ${changes.length} file change(s).`);
     },
     async repairBuild({ buildLog, plan, template }) {
       if (options.codexOverride?.repairBuild) {
@@ -1060,6 +1071,9 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       });
       await writeFile(path.join(codexDir, "repair-prompt.md"), prompt);
       const before = await snapshotProject(plan.workDir);
+      writeHumanProgress(
+        `[running-codex] progress: Codex build repair is running. This can take 1-3 minutes. Logs will be saved to ${path.join(codexDir, "repair-events.jsonl")}`,
+      );
       const result = await execa(
         "codex",
         [
@@ -1078,6 +1092,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         { input: prompt, reject: false, timeout: 180_000 },
       );
       await writeFile(path.join(codexDir, "repair-events.jsonl"), `${result.stdout}\n${result.stderr}`);
+      writeHumanProgress("[running-codex] progress: Codex repair returned; checking allowed file changes.");
       const changes = await restoreOutOfScope(plan.workDir, before, template.codexScopes.repair);
       const violations = changes.filter((entry) => !entry.allowed);
       await writeJson(path.join(codexDir, "repair-diff.json"), {
@@ -1101,6 +1116,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         });
       }
       await validateAllowedCodexOutputs(plan.workDir);
+      writeHumanProgress(`[running-codex] progress: Codex repair accepted ${changes.length} file change(s).`);
     },
   };
 

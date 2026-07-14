@@ -1,5 +1,139 @@
 # Storefront Demo Factory
 
+## Copy-Paste Quick Start
+
+If you only want to use this tool, follow these steps exactly.
+
+### 1. Clone The Tool
+
+```bash
+cd "/Users/hys/to个人老板/Test"
+git clone https://github.com/shy-collab21/hair-salon-demo-factory.git storefront-demo-factory
+cd storefront-demo-factory
+```
+
+### 2. Install And Build The CLI
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm storefront-demo doctor
+```
+
+`pnpm build` is required after cloning. The CLI command is generated into `packages/cli/dist/`, and that build output is not committed to Git.
+
+### 3. Create One Input Folder
+
+Create this structure inside the cloned folder:
+
+```txt
+inputs/tony-hair/
+  brief.yaml
+  images/
+    hero.png
+    interior.png
+    detail-1.png
+    detail-2.png
+    detail-3.png
+```
+
+### 4. Fill `brief.yaml`
+
+Use real `http://` or `https://` links. `mapsUrl` cannot be empty.
+
+```yaml
+schemaVersion: 1
+
+business:
+  name: "Hershesons"
+  type: "Hair and beauty salon"
+  cityLabel: "London salons"
+  primaryAction: "Book Now"
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Hershesons%20London"
+  bookingUrl: "https://hershesons.zenoti.com/webstoreNew/services"
+  phone: ""
+  email: "support@hershesons.com"
+  address: ""
+  openingHours: ""
+
+services:
+  - Haircuts
+  - Blow-dries
+  - Brow shaping and tinting
+
+copy:
+  intro: "Book hair and beauty appointments through Hershesons."
+  visitNote: "Open the listing for directions and live place details."
+
+images:
+  hero: "images/hero.png"
+  feature: "images/interior.png"
+  stories:
+    - title: "Tap, Book, Earn"
+      file: "images/detail-1.png"
+    - title: "Hair Miles Rewards"
+      file: "images/detail-2.png"
+    - title: "Salon Detail"
+      file: "images/detail-3.png"
+
+style:
+  accentColor: "#111111"
+  mood: "modern editorial"
+  heroObjectPosition: "center 50%"
+```
+
+The image paths in `brief.yaml` must match the real file names. If your files are `.png`, write `.png`; if they are `.jpg`, write `.jpg`.
+
+### 5. Generate The Demo
+
+For the full AI-assisted path:
+
+```bash
+pnpm storefront-demo create ./inputs/tony-hair \
+  --output ./outputs/hershesons-demo \
+  --force
+```
+
+For the safer deterministic path without Codex:
+
+```bash
+pnpm storefront-demo create ./inputs/tony-hair \
+  --output ./outputs/hershesons-demo \
+  --skip-codex \
+  --force
+```
+
+### 6. Open The Generated Site
+
+```bash
+cd ./outputs/hershesons-demo
+pnpm start
+```
+
+Then open the local URL shown in the terminal.
+
+### 7. Understand `outputs/.failed`
+
+If generation fails, the tool saves the failed attempt under:
+
+```txt
+outputs/.failed/<name>-<runId>/
+```
+
+That folder is an old failed run archive. It does not mean the current run is still failing. The current run is only failed when the terminal ends with `Status: failed`. A successful run ends with `Status: ready`.
+
+When Codex is running, it can take a few minutes. The tool writes Codex audit files into:
+
+```txt
+generation/codex/
+  tune-prompt.md
+  tune-events.jsonl
+  tune-last-message.md
+  tune-diff.json
+```
+
+---
+
 Storefront Demo Factory turns a versioned local merchant brief and image pack into an independent Next.js storefront demo project.
 
 The project is intentionally deterministic first:

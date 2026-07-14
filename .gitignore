@@ -51,6 +51,10 @@ next-env.d.ts
 /.staging/
 /.failed/
 
+# internal planning/spec documents
+/ROADMAP.md
+/官网Demo工厂MVP开发规格.md
+
 # template-local artifacts
 /templates/*/node_modules/
 /templates/*/out/
