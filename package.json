@@ -2,25 +2,31 @@
   "name": "storefront-demo-factory",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.19.0 <23",
+    "pnpm": ">=9.15.0 <10"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "arch:check": "depcruise packages --config .dependency-cruiser.cjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm arch:check",
+    "release:check": "pnpm verify && node scripts/verify-release.mjs",
+    "storefront-demo": "pnpm --filter @storefront-demo/cli exec storefront-demo"
   },
-  "dependencies": {
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^20.19.25",
+    "dependency-cruiser": "^17.3.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "prettier": "^3.7.4",
+    "typescript": "^5",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^4.0.16"
   }
 }

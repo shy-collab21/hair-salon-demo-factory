@@ -1,0 +1,32 @@
+schemaVersion: 1
+
+business:
+  name: "Too Few"
+  type: "Hair salon"
+  cityLabel: "Local salon"
+  primaryAction: "Book Now"
+  mapsUrl: "https://example.com/maps/too-few"
+  bookingUrl: ""
+  phone: ""
+  email: ""
+  address: ""
+  openingHours: ""
+
+services:
+  - Cut
+
+copy:
+  intro: ""
+  visitNote: ""
+
+images:
+  hero: "images/hero.jpg"
+  feature: "images/interior.jpg"
+  stories:
+    - title: "Detail"
+      file: "images/detail-1.jpg"
+
+style:
+  accentColor: ""
+  mood: "calm"
+  heroObjectPosition: "center"

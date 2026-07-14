@@ -1,0 +1,32 @@
+{
+  "id": "salon-next",
+  "version": "1.0.0",
+  "briefSchemaVersions": [1],
+  "siteDataSchemaVersion": 1,
+  "generatedFiles": ["app/data/siteData.generated.ts", "app/theme.generated.css"],
+  "codexScopes": {
+    "tune": ["app/data/siteData.generated.ts", "app/theme.generated.css"],
+    "repair": [
+      "app/data/siteData.generated.ts",
+      "app/theme.generated.css",
+      "app/components/**/*.tsx"
+    ]
+  },
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile", "--ignore-workspace"],
+    "build": ["pnpm", "build"],
+    "lint": ["pnpm", "lint"]
+  },
+  "residueScan": {
+    "terms": [
+      "The Stylist",
+      "Chester salon",
+      "luna-hair",
+      "rose-beauty",
+      "city-barber",
+      "store-hero.jpg",
+      "public/raw",
+      "javascript:"
+    ]
+  }
+}

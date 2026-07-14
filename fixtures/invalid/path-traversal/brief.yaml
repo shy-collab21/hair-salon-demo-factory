@@ -1,0 +1,34 @@
+schemaVersion: 1
+
+business:
+  name: "Traversal"
+  type: "Hair salon"
+  cityLabel: "Local salon"
+  primaryAction: "Book Now"
+  mapsUrl: "https://example.com/maps/traversal"
+  bookingUrl: ""
+  phone: ""
+  email: ""
+  address: ""
+  openingHours: ""
+
+services:
+  - Cut
+  - Colour
+  - Styling
+
+copy:
+  intro: ""
+  visitNote: ""
+
+images:
+  hero: "../outside.jpg"
+  feature: "images/interior.jpg"
+  stories:
+    - title: "Detail"
+      file: "images/detail-1.jpg"
+
+style:
+  accentColor: ""
+  mood: "calm"
+  heroObjectPosition: "center"
