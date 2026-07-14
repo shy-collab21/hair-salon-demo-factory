@@ -54,6 +54,7 @@ next-env.d.ts
 # internal planning/spec documents
 /ROADMAP.md
 /官网Demo工厂MVP开发规格.md
+/复现项目原子化学习指南.md
 
 # template-local artifacts
 /templates/*/node_modules/

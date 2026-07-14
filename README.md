@@ -6,8 +6,11 @@ If you only want to use this tool, follow these steps exactly.
 
 ### 1. Clone The Tool
 
+Choose or create any folder where you want to keep this tool. The path below uses `~/Desktop/storefront-demo-work` as an example; you can replace it with your own folder.
+
 ```bash
-cd "/Users/hys/to个人老板/Test"
+mkdir -p ~/Desktop/storefront-demo-work
+cd ~/Desktop/storefront-demo-work
 git clone https://github.com/shy-collab21/hair-salon-demo-factory.git storefront-demo-factory
 cd storefront-demo-factory
 ```
