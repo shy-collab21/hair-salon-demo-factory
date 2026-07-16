@@ -21,6 +21,13 @@ services:
   - Styling
 copy:
   intro: ""
+  words:
+    eyebrow: ""
+    heading: ""
+    description: ""
+  introSection:
+    eyebrow: ""
+    body: []
   visitNote: ""
 images:
   hero: "images/hero.jpg"
@@ -40,6 +47,7 @@ Rules:
 - `business.name`, `type`, `cityLabel`, `primaryAction`, and `mapsUrl` are required.
 - `mapsUrl` and non-empty `bookingUrl` must use `http:` or `https:`.
 - `services` must contain 3 to 8 unique non-empty items.
+- `copy.intro` is the hero intro. `copy.words` and `copy.introSection` are optional structured homepage copy blocks; empty fields are generated from verified brief data.
 - `images.hero`, `images.feature`, and at least one story image are required.
 - Image paths must be relative to the input directory and must not contain `..`.
 - Empty phone, email, address, and opening hours are preserved as empty data; the generator must not invent facts.

@@ -25,7 +25,16 @@ const normalized: NormalizedBriefV1 = {
   },
   copy: {
     intro: "A concise salon demo.",
+    introSection: {
+      body: ["Plan a verified visit."],
+      eyebrow: "Visit",
+    },
     visitNote: "Use the verified listing.",
+    words: {
+      description: "A concise salon overview.",
+      eyebrow: "Chester salon",
+      heading: "Maps First Salon",
+    },
   },
   images: {
     feature: "images/interior.jpg",
@@ -67,7 +76,16 @@ const siteData: SiteDataV1 = {
   },
   copy: {
     intro: "A concise salon demo.",
+    introSection: {
+      body: ["Plan a verified visit."],
+      eyebrow: "Visit",
+    },
     visitNote: "Use the verified listing.",
+    words: {
+      description: "A concise salon overview.",
+      eyebrow: "Chester salon",
+      heading: "Maps First Salon",
+    },
   },
   metadata: {
     description: "A concise salon demo.",

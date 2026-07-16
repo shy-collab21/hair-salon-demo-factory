@@ -46,7 +46,7 @@ describe("runCli", () => {
     const exitCode = await runCli(["--version"], io);
 
     expect(exitCode).toBe(0);
-    expect(chunks.stdout).toBe("0.1.0\n");
+    expect(chunks.stdout).toBe("0.1.2\n");
   });
 
   it("maps unknown commands to usage errors", async () => {

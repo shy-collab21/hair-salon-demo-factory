@@ -57,6 +57,21 @@ const StyleV1Schema = z.strictObject({
     .default("center 42%"),
 });
 
+const CopyWordsV1Schema = z
+  .strictObject({
+    description: z.string().trim().default(""),
+    eyebrow: z.string().trim().default(""),
+    heading: z.string().trim().default(""),
+  })
+  .default({ description: "", eyebrow: "", heading: "" });
+
+const CopyIntroSectionV1Schema = z
+  .strictObject({
+    body: z.array(z.string().trim()).default([]),
+    eyebrow: z.string().trim().default(""),
+  })
+  .default({ body: [], eyebrow: "" });
+
 export const BriefV1Schema = z
   .strictObject({
     schemaVersion: z.literal(1),
@@ -65,9 +80,16 @@ export const BriefV1Schema = z
     copy: z
       .strictObject({
         intro: z.string().trim().default(""),
+        introSection: CopyIntroSectionV1Schema,
         visitNote: z.string().trim().default(""),
+        words: CopyWordsV1Schema,
       })
-      .default({ intro: "", visitNote: "" }),
+      .default({
+        intro: "",
+        introSection: { body: [], eyebrow: "" },
+        visitNote: "",
+        words: { description: "", eyebrow: "", heading: "" },
+      }),
     images: ImageBriefV1Schema,
     style: StyleV1Schema
       .default({
@@ -98,7 +120,16 @@ export const BriefV1Schema = z
       services: z.array(z.string()).min(3).max(8),
       copy: z.strictObject({
         intro: z.string(),
+        introSection: z.strictObject({
+          body: z.array(z.string()),
+          eyebrow: z.string(),
+        }),
         visitNote: z.string(),
+        words: z.strictObject({
+          description: z.string(),
+          eyebrow: z.string(),
+          heading: z.string(),
+        }),
       }),
       images: z.strictObject({
         logo: z.string().optional(),
@@ -130,7 +161,16 @@ export const NormalizedBriefV1Schema = z.strictObject({
   services: z.array(z.string()).min(3).max(8),
   copy: z.strictObject({
     intro: z.string(),
+    introSection: z.strictObject({
+      body: z.array(z.string()).min(1).max(4),
+      eyebrow: z.string().min(1),
+    }),
     visitNote: z.string(),
+    words: z.strictObject({
+      description: z.string().min(1),
+      eyebrow: z.string().min(1),
+      heading: z.string().min(1),
+    }),
   }),
   images: ImageBriefV1Schema,
   style: StyleV1Schema,

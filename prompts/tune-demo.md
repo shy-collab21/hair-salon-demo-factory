@@ -13,7 +13,10 @@ Hard boundaries:
 - The program will run build and QA after you finish; do not claim success based on your own statement.
 
 Task:
-- Lightly polish short homepage copy in allowed generated data.
+- Lightly polish homepage copy in allowed generated data.
+- Keep the existing `copy` object shape intact, including `intro`, `words`, `introSection`, and `visitNote`.
+- Treat `copy.intro` as the hero intro, `copy.words` as the standalone overview section, and `copy.introSection` as the image-and-visit section.
+- `copy.words.description` may be a little fuller than the hero intro: aim for 1-2 polished sentences that fit the centered overview section.
 - Keep facts aligned with the normalized brief.
 - You may make minor theme/focus adjustments in the allowed theme file.
 

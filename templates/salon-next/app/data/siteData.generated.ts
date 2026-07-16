@@ -22,8 +22,21 @@ export const generatedSiteData = {
   copy: {
     intro:
       "A calm local salon template for cuts, colour, styling, treatments, and consultation-led appointments.",
+    introSection: {
+      body: [
+        "Explore a considered hair salon experience shaped around cuts, colour, styling, and a calm path to enquiry.",
+        "This concept preview uses provided imagery and verified public information while avoiding unconfirmed prices, services, and opening times.",
+      ],
+      eyebrow: "Consultation-led care",
+    },
     visitNote:
       "Use the verified listing for directions, reviews, latest opening hours, and live place details.",
+    words: {
+      description:
+        "A focused concept preview for a local studio, pairing real imagery with a clear sense of the salon experience. Use the verified listing to check directions, current place details, and the best route before you visit.",
+      eyebrow: "Local studio",
+      heading: "Template Salon",
+    },
   },
   assets: {
     logo: null,
@@ -49,8 +62,8 @@ export const generatedSiteData = {
     title: "Template Salon | Local Hair Studio",
   },
   navigation: [
-    { href: "#services", label: "Services" },
-    { href: "#visit", label: "Visit" },
+    { href: "#words", label: "Overview" },
+    { href: "#space", label: "Visit" },
     { href: "#stories", label: "Stories" },
   ],
   services: ["Haircuts", "Colour", "Treatments", "Styling", "Consultations"],
@@ -78,7 +91,7 @@ export const generatedSiteData = {
       title: "Find the Studio",
     },
     {
-      href: "#visit",
+      href: "#space",
       image: {
         alt: "Tools and detail used during salon services",
         height: 900,

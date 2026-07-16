@@ -19,7 +19,16 @@ const fullBrief = {
   services: ["Cut", "Colour", "Styling"],
   copy: {
     intro: "A calm salon.",
+    introSection: {
+      body: ["Plan a verified visit before booking."],
+      eyebrow: "Visit",
+    },
     visitNote: "Use the verified listing.",
+    words: {
+      description: "A focused salon preview.",
+      eyebrow: "Chester",
+      heading: "The Stylist",
+    },
   },
   images: {
     hero: "images/hero.jpg",
@@ -62,6 +71,8 @@ describe("BriefV1Schema", () => {
 
     expect(parsed.business.bookingUrl).toBe("");
     expect(parsed.copy.intro).toBe("");
+    expect(parsed.copy.words.heading).toBe("");
+    expect(parsed.copy.introSection.body).toEqual([]);
     expect(parsed.style.heroObjectPosition).toBe("center 42%");
   });
 

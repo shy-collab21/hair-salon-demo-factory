@@ -21,7 +21,16 @@ const brief: BriefV1 = {
   },
   copy: {
     intro: "",
+    introSection: {
+      body: [],
+      eyebrow: "",
+    },
     visitNote: "",
+    words: {
+      description: "",
+      eyebrow: "",
+      heading: "",
+    },
   },
   images: {
     feature: "images/interior.jpg",
@@ -47,6 +56,8 @@ describe("domain helpers", () => {
 
     expect(normalized.primaryCtaHref).toBe("https://maps.example.com/salon");
     expect(normalized.business.bookingUrl).toBe("");
+    expect(normalized.copy.words.heading).toBe("你好 Hair ✨");
+    expect(normalized.copy.introSection.body).toHaveLength(2);
   });
 
   it("preserves booking URL when present", () => {

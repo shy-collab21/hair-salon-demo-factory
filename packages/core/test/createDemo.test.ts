@@ -21,7 +21,16 @@ const brief: BriefV1 = {
   },
   copy: {
     intro: "Intro",
+    introSection: {
+      body: ["Intro section"],
+      eyebrow: "Care",
+    },
     visitNote: "Visit",
+    words: {
+      description: "Words",
+      eyebrow: "Chester",
+      heading: "Test Salon",
+    },
   },
   images: {
     feature: "images/interior.jpg",

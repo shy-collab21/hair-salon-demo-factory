@@ -25,7 +25,16 @@ const normalized: NormalizedBriefV1 = {
   },
   copy: {
     intro: "A repair fixture salon.",
+    introSection: {
+      body: ["Plan a verified visit."],
+      eyebrow: "Visit",
+    },
     visitNote: "Use the verified listing.",
+    words: {
+      description: "A repair fixture overview.",
+      eyebrow: "Chester salon",
+      heading: "Repair Salon",
+    },
   },
   images: {
     feature: "images/interior.jpg",

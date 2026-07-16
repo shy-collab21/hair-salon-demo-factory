@@ -5,4 +5,4 @@ export * from "./qa.js";
 export * from "./siteData.js";
 export * from "./templateManifest.js";
 
-export const contractsVersion = "0.1.0";
+export const contractsVersion = "0.1.2";

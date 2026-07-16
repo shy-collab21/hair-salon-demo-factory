@@ -36,9 +36,11 @@ import { ZodError } from "zod";
 import { execa } from "execa";
 import { createHash, randomUUID } from "node:crypto";
 import { copyFile, open, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir, platform } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
 import YAML from "yaml";
@@ -46,11 +48,14 @@ import YAML from "yaml";
 import { assertInside, ensureDir, hashFile, hashString, listFiles, pathExists, readJson, resetDir, writeJson } from "./utils.js";
 
 export type NodeRuntimeOptions = {
+  assetRoot?: string;
   codexOverride?: Partial<CodexPort>;
   cwd: string;
   jsonEvents?: boolean;
+  promptRoot?: string;
   stderr?: { write(chunk: string): unknown };
   stdout?: { write(chunk: string): unknown };
+  templateRoot?: string;
 };
 
 export type DoctorCheck = {
@@ -81,6 +86,19 @@ type LockHandle = {
   path: string;
   release(): Promise<void>;
 };
+
+type RuntimeResourceRoots = {
+  promptRoot: string;
+  source: "configured" | "package-assets" | "cwd-fallback";
+  templateRoot: string;
+};
+
+const promptFileNames = [
+  "fix-visual-issues.md",
+  "repair-build.md",
+  "review-content.md",
+  "tune-demo.md",
+] as const;
 
 function commandToString(command: readonly string[]): string {
   return command.join(" ");
@@ -230,8 +248,64 @@ async function hashDirectory(source: string): Promise<string> {
   return hashSnapshot(snapshot);
 }
 
-async function readPromptTemplate(cwd: string, name: string): Promise<string> {
-  return readFile(path.join(cwd, "prompts", name), "utf8");
+function runtimePackageAssetRoot(): string {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), "assets");
+}
+
+function resolveFromCwd(cwd: string, value: string): string {
+  return path.resolve(cwd, value);
+}
+
+function resolveResourceRoots(options: NodeRuntimeOptions, cwd: string): RuntimeResourceRoots {
+  if (options.templateRoot || options.promptRoot) {
+    return {
+      promptRoot: resolveFromCwd(cwd, options.promptRoot ?? path.join(options.assetRoot ?? cwd, "prompts")),
+      source: "configured",
+      templateRoot: resolveFromCwd(cwd, options.templateRoot ?? path.join(options.assetRoot ?? cwd, "templates")),
+    };
+  }
+
+  if (options.assetRoot) {
+    const assetRoot = resolveFromCwd(cwd, options.assetRoot);
+    return {
+      promptRoot: path.join(assetRoot, "prompts"),
+      source: "configured",
+      templateRoot: path.join(assetRoot, "templates"),
+    };
+  }
+
+  const packageAssetRoot = runtimePackageAssetRoot();
+  if (
+    existsSync(path.join(packageAssetRoot, "templates", "salon-next", "template.manifest.json")) &&
+    existsSync(path.join(packageAssetRoot, "prompts", "tune-demo.md"))
+  ) {
+    return {
+      promptRoot: path.join(packageAssetRoot, "prompts"),
+      source: "package-assets",
+      templateRoot: path.join(packageAssetRoot, "templates"),
+    };
+  }
+
+  return {
+    promptRoot: path.join(cwd, "prompts"),
+    source: "cwd-fallback",
+    templateRoot: path.join(cwd, "templates"),
+  };
+}
+
+async function readPromptTemplate(resources: RuntimeResourceRoots, name: string): Promise<string> {
+  const promptPath = path.join(resources.promptRoot, name);
+  try {
+    return await readFile(promptPath, "utf8");
+  } catch (error) {
+    throw new FactoryError({
+      cause: error,
+      code: "CODEX_UNAVAILABLE",
+      message: `Prompt resource is missing or unreadable: ${promptPath}`,
+      stage: "running-codex",
+      suggestion: "Run storefront-demo doctor. If this is an installed CLI, reinstall the package.",
+    });
+  }
 }
 
 function renderPrompt(template: string, values: Record<string, unknown>): string {
@@ -519,6 +593,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
   runVisualQa(projectDir: string): Promise<VisualQaReport>;
 } {
   const cwd = path.resolve(options.cwd);
+  const resources = resolveResourceRoots(options, cwd);
   const stdout = options.stdout ?? process.stdout;
   const stderr = options.stderr ?? process.stderr;
   const eventLog: GenerationEvent[] = [];
@@ -615,10 +690,21 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
 
   const templateRepository: TemplateRepositoryPort = {
     async load(templateId) {
-      const templateRoot = path.join(cwd, "templates", templateId);
-      const manifest = TemplateManifestSchema.parse(
-        JSON.parse(await readFile(path.join(templateRoot, "template.manifest.json"), "utf8")),
-      );
+      const templateRoot = path.join(resources.templateRoot, templateId);
+      let manifest: TemplateManifest;
+      try {
+        manifest = TemplateManifestSchema.parse(
+          JSON.parse(await readFile(path.join(templateRoot, "template.manifest.json"), "utf8")),
+        );
+      } catch (error) {
+        throw new FactoryError({
+          cause: error,
+          code: "TEMPLATE_INVALID",
+          message: `Template resource is missing or invalid: ${path.join(templateRoot, "template.manifest.json")}`,
+          stage: "copying-template",
+          suggestion: "Run storefront-demo doctor. If this is an installed CLI, reinstall the package.",
+        });
+      }
       if (!manifest.briefSchemaVersions.includes(1) || manifest.siteDataSchemaVersion !== 1) {
         throw new FactoryError({
           code: "TEMPLATE_INVALID",
@@ -629,7 +715,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       return manifest;
     },
     async copyTemplate(template, plan) {
-      const templateRoot = path.join(cwd, "templates", template.id);
+      const templateRoot = path.join(resources.templateRoot, template.id);
       await copyTemplateDirectory(templateRoot, plan.workDir);
     },
   };
@@ -668,7 +754,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       await writeJson(path.join(plan.workDir, "generation", "site-data.json"), siteData);
       await writeFile(path.join(plan.workDir, "app", "data", "siteData.generated.ts"), serializeSiteData(siteData));
       await writeFile(path.join(plan.workDir, "app", "theme.generated.css"), serializeTheme(siteData));
-      const templateRoot = path.join(cwd, "templates", template.id);
+      const templateRoot = path.join(resources.templateRoot, template.id);
       await writeManifest(plan.workDir, {
         inputHash: normalized.inputHash,
         outputDir: plan.outputDir,
@@ -676,7 +762,10 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         startedAt: clock.nowIso(),
         status: "planned",
         template: { contentHash: await hashDirectory(templateRoot), id: template.id, version: template.version },
-        toolVersion: "0.1.0",
+        toolVersion: runtimeNodeVersion,
+        resources: {
+          source: resources.source,
+        },
         environment: {
           node: process.version,
           platform: platform(),
@@ -753,7 +842,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         status: "failed",
         stages: eventLog,
         template: existingManifest?.template ?? { id: plan.templateId, version: "unknown" },
-        toolVersion: "0.1.0",
+        toolVersion: runtimeNodeVersion,
         ...(existingManifest?.environment ? { environment: existingManifest.environment } : {}),
         ...(existingManifest?.inputHash ? { inputHash: existingManifest.inputHash } : {}),
         outputDir: plan.outputDir,
@@ -1003,7 +1092,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       }
       const codexDir = path.join(plan.workDir, "generation", "codex");
       await ensureDir(codexDir);
-      const prompt = renderPrompt(await readPromptTemplate(cwd, "tune-demo.md"), {
+      const prompt = renderPrompt(await readPromptTemplate(resources, "tune-demo.md"), {
         ALLOWED_FILES: template.codexScopes.tune.join("\n"),
         IMAGE_MANIFEST_JSON: imageManifest,
         NORMALIZED_BRIEF_JSON: normalized,
@@ -1065,7 +1154,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
       }
       const codexDir = path.join(plan.workDir, "generation", "codex");
       await ensureDir(codexDir);
-      const prompt = renderPrompt(await readPromptTemplate(cwd, "repair-build.md"), {
+      const prompt = renderPrompt(await readPromptTemplate(resources, "repair-build.md"), {
         ALLOWED_FILES: template.codexScopes.repair.join("\n"),
         BUILD_LOG: await readFile(buildLog, "utf8"),
       });
@@ -1277,7 +1366,21 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
         status: pnpmResult.exitCode === 0 ? "passed" : "failed",
       });
 
-      const templatePath = path.join(cwd, "templates", "salon-next", "template.manifest.json");
+      checks.push({
+        detail: `${resources.source}: ${resources.templateRoot}`,
+        id: "resources:templates",
+        required: true,
+        status: existsSync(resources.templateRoot) ? "passed" : "failed",
+      });
+
+      checks.push({
+        detail: `${resources.source}: ${resources.promptRoot}`,
+        id: "resources:prompts",
+        required: true,
+        status: promptFileNames.every((fileName) => existsSync(path.join(resources.promptRoot, fileName))) ? "passed" : "failed",
+      });
+
+      const templatePath = path.join(resources.templateRoot, "salon-next", "template.manifest.json");
       const templateOk = TemplateManifestSchema.safeParse(
         await readJson(templatePath).catch(() => undefined),
       ).success;
@@ -1468,7 +1571,7 @@ export function createNodeRuntime(options: NodeRuntimeOptions): CreateDemoDeps &
   };
 }
 
-export const runtimeNodeVersion = "0.1.0";
+export const runtimeNodeVersion = "0.1.2";
 
 export function describeRuntimeBoundary(): string {
   return `runtime-node:${runtimeNodeVersion}`;

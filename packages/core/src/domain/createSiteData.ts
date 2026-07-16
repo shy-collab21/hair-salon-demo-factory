@@ -69,8 +69,8 @@ export function createSiteData(
       title: `${normalized.business.name} | ${normalized.business.cityLabel}`,
     },
     navigation: [
-      { href: "#services", label: "Services" },
-      { href: "#visit", label: "Visit" },
+      { href: "#words", label: "Overview" },
+      { href: "#space", label: "Visit" },
       { href: "#stories", label: "Stories" },
     ],
     services: normalized.services,

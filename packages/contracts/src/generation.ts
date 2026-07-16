@@ -59,6 +59,11 @@ export const GenerationManifestSchema = z.strictObject({
     version: z.string(),
     contentHash: z.string().optional(),
   }),
+  resources: z
+    .strictObject({
+      source: z.enum(["configured", "package-assets", "cwd-fallback"]),
+    })
+    .optional(),
   inputHash: z.string().optional(),
   outputDir: z.string().optional(),
   projectHash: z.string().optional(),

@@ -11,15 +11,17 @@ export function StoryTiles() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[color:var(--color-sage)]">
             Photo stories
           </p>
-          <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">Images keep each demo specific.</h2>
+          <h2 className="mt-3 text-4xl font-light leading-[1.12] sm:text-5xl">
+            Images keep each demo specific.
+          </h2>
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {siteData.storyTiles.map((story) => (
+          {siteData.storyTiles.map((story, index) => (
             <ExternalLink
               className="group block overflow-hidden rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-panel)]"
               href={story.href}
-              key={story.title}
+              key={`${story.image.src}-${index}`}
               label={story.title}
             >
               <span className="relative block aspect-[4/3] overflow-hidden">
@@ -32,7 +34,7 @@ export function StoryTiles() {
                   style={{ objectPosition: story.image.objectPosition ?? "center" }}
                 />
               </span>
-              <span className="block p-5 text-xl font-semibold">{story.title}</span>
+              <span className="block p-5 text-2xl font-light">{story.title}</span>
             </ExternalLink>
           ))}
         </div>

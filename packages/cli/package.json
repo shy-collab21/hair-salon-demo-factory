@@ -1,8 +1,10 @@
 {
   "name": "@storefront-demo/cli",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.2",
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "src"

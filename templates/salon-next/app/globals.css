@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./theme.generated.css";
 
+:root {
+  --font-jost: Arial, Helvetica, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+}
+
 * {
   box-sizing: border-box;
 }

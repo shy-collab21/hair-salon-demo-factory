@@ -35,7 +35,16 @@ export type SiteData = {
   };
   copy: {
     intro: string;
+    introSection: {
+      body: string[];
+      eyebrow: string;
+    };
     visitNote: string;
+    words: {
+      description: string;
+      eyebrow: string;
+      heading: string;
+    };
   };
   assets: {
     feature: ImageAsset;

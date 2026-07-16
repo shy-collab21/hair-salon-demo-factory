@@ -4,7 +4,24 @@
 
 If you only want to use this tool, follow these steps exactly.
 
-### 1. Clone The Tool
+### 1. Install Or Run The CLI
+
+For a one-off run after the package is published:
+
+```bash
+pnpm dlx @storefront-demo/cli doctor
+```
+
+Or install it once:
+
+```bash
+pnpm add -g @storefront-demo/cli
+storefront-demo doctor
+```
+
+The installed CLI carries its built-in `salon-next` template and Codex prompts, so your current directory only needs the merchant input folder and whichever output directory you choose.
+
+If you are developing the tool itself, use the source workflow instead:
 
 Choose or create any folder where you want to keep this tool. The path below uses `~/Desktop/storefront-demo-work` as an example; you can replace it with your own folder.
 
@@ -15,7 +32,7 @@ git clone https://github.com/shy-collab21/hair-salon-demo-factory.git storefront
 cd storefront-demo-factory
 ```
 
-### 2. Install And Build The CLI
+Then install and build the local development CLI:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -25,9 +42,9 @@ pnpm storefront-demo doctor
 
 `pnpm build` is required after cloning. The CLI command is generated into `packages/cli/dist/`, and that build output is not committed to Git.
 
-### 3. Create One Input Folder
+### 2. Create One Input Folder
 
-Create this structure inside the cloned folder:
+Create this structure in any work folder:
 
 ```txt
 inputs/tony-hair/
@@ -40,7 +57,7 @@ inputs/tony-hair/
     detail-3.png
 ```
 
-### 4. Fill `brief.yaml`
+### 3. Fill `brief.yaml`
 
 Use real `http://` or `https://` links. `mapsUrl` cannot be empty.
 
@@ -66,6 +83,15 @@ services:
 
 copy:
   intro: "Book hair and beauty appointments through Hershesons."
+  words:
+    eyebrow: "London salons"
+    heading: "Hershesons"
+    description: "A focused concept preview for Hershesons, pairing real imagery with a clear sense of the salon experience. Use booking and verified listings to check current details before you visit."
+  introSection:
+    eyebrow: "Consultation-led care"
+    body:
+      - "Explore a considered salon experience shaped around haircuts, blow-dries, and brow appointments."
+      - "This concept preview uses provided imagery and verified public information while avoiding unconfirmed prices, services, and opening times."
   visitNote: "Open the listing for directions and live place details."
 
 images:
@@ -87,7 +113,15 @@ style:
 
 The image paths in `brief.yaml` must match the real file names. If your files are `.png`, write `.png`; if they are `.jpg`, write `.jpg`.
 
-### 5. Generate The Demo
+### 4. Generate The Demo
+
+With an installed CLI:
+
+```bash
+storefront-demo create ./inputs/tony-hair \
+  --output ./outputs/hershesons-demo \
+  --force
+```
 
 For the full AI-assisted path:
 
@@ -106,7 +140,9 @@ pnpm storefront-demo create ./inputs/tony-hair \
   --force
 ```
 
-### 6. Open The Generated Site
+`--output` can point anywhere you want; it does not need to live inside the factory repository.
+
+### 5. Open The Generated Site
 
 ```bash
 cd ./outputs/hershesons-demo
@@ -115,7 +151,7 @@ pnpm start
 
 Then open the local URL shown in the terminal.
 
-### 7. Understand `outputs/.failed`
+### 6. Understand `outputs/.failed`
 
 If generation fails, the tool saves the failed attempt under:
 

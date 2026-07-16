@@ -12,7 +12,7 @@ export type CliIo = {
   stdout: Writable;
 };
 
-const version = "0.1.0";
+const version = "0.1.2";
 
 export const helpText = `Usage: storefront-demo <command> [options]`;
 

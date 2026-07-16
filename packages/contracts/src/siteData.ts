@@ -26,7 +26,16 @@ export const SiteDataV1Schema = z.strictObject({
   }),
   copy: z.strictObject({
     intro: z.string().min(1),
+    introSection: z.strictObject({
+      body: z.array(z.string().min(1)).min(1).max(4),
+      eyebrow: z.string().min(1),
+    }),
     visitNote: z.string().min(1),
+    words: z.strictObject({
+      description: z.string().min(1),
+      eyebrow: z.string().min(1),
+      heading: z.string().min(1),
+    }),
   }),
   assets: z.strictObject({
     feature: ImageAssetSchema,
